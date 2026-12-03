@@ -10,25 +10,32 @@ The service returns answers alongside the retrieved filenames, PDF pages, text a
 
 ```mermaid
 flowchart TD
-  N1["Upload PDFs through Streamlit or the authenticated API"]
-  N2["Extract page text and create chunks with source metadata"]
-  N3["Generate Gemini document embeddings"]
-  N4["Build a normalized FAISS index for the collection"]
-  N5["Submit a question to the active collection"]
-  N6["Resolve a follow-up with bounded query rewriting when needed"]
-  N7["Generate the Gemini query embedding"]
-  N8["Retrieve the six closest chunks"]
-  N9["Generate an evidence-based answer with Gemini"]
-  N10["Return the answer and file and page references"]
+  N1["`**Upload documents to a collection**
+Users upload PDFs through Streamlit or send them to the authenticated API.`"]
+  N2["`**Extract text and retain source references**
+The shared RAG core splits page text into chunks and records the PDF and page for each chunk.`"]
+  N3["`**Embed and index the document chunks**
+Gemini creates document embeddings. The core normalizes the vectors and builds a FAISS index for the collection.`"]
+  N4["`**Make the indexed passages available for search**
+The Streamlit session or API collection keeps its own index for subsequent questions.`"]
+  N5["`**Submit a question to the active collection**
+The shared core can rewrite a follow-up as a standalone query using bounded conversation history.`"]
+  N6["`**Embed the search query**
+Gemini converts the question or its rewritten form into a query vector.`"]
+  N7["`**Retrieve up to six relevant passages**
+FAISS compares the normalized query vector with the indexed document vectors.`"]
+  N8["`**Generate an answer from the retrieved passages**
+Gemini uses the selected evidence to compose an answer or indicate that the evidence is insufficient.`"]
+  N9["`**Show the answer with its source references**
+The response includes supporting evidence with the PDF filename and page number.`"]
   N1 --> N2
   N2 --> N3
   N3 --> N4
   N5 --> N6
   N6 --> N7
   N7 --> N8
-  N4 --> N8
   N8 --> N9
-  N9 --> N10
+  N4 --> N7
 ```
 
 Streamlit and the authenticated HTTP API call the same RAG core. A UI session and an API collection each maintain their own index and conversation state. The optional document-vector cache can reuse matching embeddings across processing runs. Extraction and FAISS index construction still occur when processing a collection.
