@@ -10,31 +10,28 @@ The service returns answers alongside the retrieved filenames, PDF pages, text a
 
 ```mermaid
 flowchart TD
-  N1["Streamlit UI"]
-  N2["Shared RAG core"]
-  N3["Authenticated API"]
-  N4["PDF extraction and chunking"]
-  N5["Gemini document embeddings"]
-  N6["Collection FAISS index"]
-  N7["Question or bounded follow-up rewrite"]
-  N8["Gemini query embedding"]
-  N9["Top-six retrieval"]
-  N10["Gemini answer generation"]
-  N11["Answer and source evidence"]
+  N1["Upload PDFs through Streamlit or the authenticated API"]
+  N2["Extract page text and create chunks with source metadata"]
+  N3["Generate Gemini document embeddings"]
+  N4["Build a normalized FAISS index for the collection"]
+  N5["Submit a question to the active collection"]
+  N6["Resolve a follow-up with bounded query rewriting when needed"]
+  N7["Generate the Gemini query embedding"]
+  N8["Retrieve the six closest chunks"]
+  N9["Generate an evidence-based answer with Gemini"]
+  N10["Return the answer and file and page references"]
   N1 --> N2
-  N3 --> N2
-  N2 --> N4
-  N4 --> N5
+  N2 --> N3
+  N3 --> N4
   N5 --> N6
-  N2 --> N7
+  N6 --> N7
   N7 --> N8
+  N4 --> N8
   N8 --> N9
-  N6 --> N9
   N9 --> N10
-  N10 --> N11
 ```
 
-The UI and API use the same core with separate collection lifecycles. An optional document-vector cache can reduce repeat embedding calls.
+Streamlit and the authenticated HTTP API call the same RAG core. A UI session and an API collection each maintain their own index and conversation state. The optional document-vector cache can reuse matching embeddings across processing runs. Extraction and FAISS index construction still occur when processing a collection.
 
 ## Features
 
