@@ -8,9 +8,33 @@ The service returns answers alongside the retrieved filenames, PDF pages, text a
 
 ## System Architecture
 
-![Multiple PDF RAG Assistant system architecture](docs/readme-system-architecture.svg)
+```mermaid
+flowchart TD
+  N1["Streamlit UI"]
+  N2["Shared RAG core"]
+  N3["Authenticated API"]
+  N4["PDF extraction and chunking"]
+  N5["Gemini document embeddings"]
+  N6["Collection FAISS index"]
+  N7["Question or bounded follow-up rewrite"]
+  N8["Gemini query embedding"]
+  N9["Top-six retrieval"]
+  N10["Gemini answer generation"]
+  N11["Answer and source evidence"]
+  N1 --> N2
+  N3 --> N2
+  N2 --> N4
+  N4 --> N5
+  N5 --> N6
+  N2 --> N7
+  N7 --> N8
+  N8 --> N9
+  N6 --> N9
+  N9 --> N10
+  N10 --> N11
+```
 
-Streamlit and the authenticated HTTP API call the same RAG core. A UI session and an API collection each maintain their own index and conversation state. The optional document-vector cache can reuse matching embeddings across processing runs. Extraction and FAISS index construction still occur when processing a collection.
+The UI and API use the same core with separate collection lifecycles. An optional document-vector cache can reduce repeat embedding calls.
 
 ## Features
 
